@@ -1,0 +1,21 @@
+# Câu 1 : Ba phần của JWT là gì ? 
+Một chuỗi JWT (JSON Web Token) được tạo thành từ 3 phần , cách nhau bởi dấu chấm (.):
+Header(Phần đầu): Chứa thông tin về loại token (là JWT) và thuật oán mã hóa đang được sử dụng (ví dụ:HS256)
+
+Payload(Phần dữ liệu):Chứa thông tin (claims) cần truyền tải , ví dụ như user_id,role,thời gian tạo, thời gian hết hạn 
+
+# Signature (Chữ ký):Được tạo ra bằng cách kết hợp Header,Payload và một chuỗi bảo mật (SECRET_KEY)
+
+
+Câu 2 : Payload của JWT có được mã hóa để che giấu dữ liệu hay không ? 
+Không . Payload chỉ được encode(mã hóa định dạng) bằng Base64Url để có thể truyền tải qua môi trường dưới dạng  chuỗi văn bản . Bất kỳ ai bắt được token này đều có thể dễ dàng decode (giải mã định dạng) để đọc được nội dung bên trong . Đó là lý do bài toán yêu cầu " Không đưa mật khẩu vào Payload."
+
+Câu 3: Signature có vai trò là gì ? 
+Signature có vai trò đảm bảo tính toàn vẹn và xác thực của token . Nó giống như một con dấu niêm phong . Nó giúp máy chủ nhận biết được rằng token này do chính hệ thống tạo ra (vì chỉ hệ thống giữ secret_key) và nội dung bên trong (payload) chưa hề thay đổi kể từ khi tạo ra 
+
+
+Câu 4 : Điều gì xảy ra nếu người dùng tự sửa trường role trong Payload ? Giả sử người dùng Copy token, tự decode ra Base64, đổi role từ "student" thành "admin" sau đó encode lại và gửi lên server 
+
+Kết quả: Server sẽ từ chối token này ngay lập tức và văng lỗi InvalidTokenError
+Lý do : Dù người dùng có thể tự thay đổi Payload ,nhưng họ không có secret_key để tạo lại signature mới . Khi server nhận token , nó sẽ dùng header và payload bị chỉnh sửa kết hợp với SECRET_KEY của server để tính toán ra một signature chuẩn . Signature chuẩn này sẽ khác hoàn toàn với Signature cũ đang kính kèm trên token. 
+Do chữ ký không khớp server phát hiện ra ngay sự giả mạo . 
